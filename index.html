@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategic Playbook: Russian Drone Incursion into Polish Airspace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://css.gg/css?=|info" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutral (Tailwind Stone) with Muted Blue accent -->
+    <!-- Application Structure Plan: A single-page strategic playbook. The structure is based on four core military principles: intelligence, force projection, strategic leverage, and the Arctic front. Each principle is represented by a dedicated card or section that contains a set of related analyses and strategic insights. This thematic segmentation allows for a deep, focused dive into different aspects of the geopolitical challenge. The Monte Carlo Wargame Simulator is positioned as a central "Nexus" to test these theoretical strategies in a probabilistic environment. The layout uses a responsive grid to ensure all sections are accessible and scannable, making it a high-level strategic tool rather than a linear report. -->
+    <!-- Visualization & Content Choices: Wargame Outcomes -> Compare/Analyze -> Dynamic Bar Chart (Chart.js) -> User-driven simulation -> The nexus for validating strategies. Intelligence & Dominance -> Inform/Relationships -> Interactive pop-up modals for China and North Korea -> Allows for a deep, focused dive into the Authoritarian Nexus. Force Projection -> Inform -> Collapsible text sections -> Presents actionable recommendations concisely. Strategic Leverage -> Inform -> Collapsible text sections -> Provides detailed analysis on alliances and leverage. Incident Overview -> Inform -> Bulleted list with icons -> Provides foundational data as a case study for all strategic pillars. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f5f4; /* stone-100 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            max-height: 60vh;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            border: 1px solid #e7e5e4; /* stone-200 */
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .btn-primary {
+            background-color: #3b82f6; /* blue-500 */
+            color: #ffffff;
+            font-weight: 600;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+            -webkit-tap-highlight-color: transparent; /* Improves mobile tap feedback */
+        }
+        .btn-primary:hover:not(:disabled) {
+            background-color: #2563eb; /* blue-600 */
+        }
+        .btn-primary:active:not(:disabled) {
+            transform: scale(0.98); /* Adds a subtle press effect */
+        }
+        .btn-primary:disabled {
+            background-color: #9ca3af; /* gray-400 */
+            cursor: not-allowed;
+        }
+        .slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #3b82f6;
+            border-radius: 9999px;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.2);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #3b82f6;
+            border-radius: 9999px;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.2);
+        }
+        .toggle-section {
+            display: none;
+        }
+        .toggle-trigger:after {
+            content: "▼";
+            font-size: 0.75rem;
+            transition: transform 0.2s;
+            float: right;
+        }
+        .toggle-trigger.active:after {
+            transform: rotate(180deg);
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            -webkit-overflow-scrolling: touch; /* Smoother scrolling on iOS */
+        }
+        .modal-content {
+            background-color: #fff;
+            padding: 1.5rem; /* Adjusted padding for mobile */
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            position: relative;
+            width: 90%; /* Changed to width from max-width for better control */
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .close-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            padding: 0.5rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        @media (min-width: 768px) {
+            .modal-content {
+                padding: 2rem;
+                width: auto;
+                max-width: 700px;
+            }
+             .close-btn {
+                top: 1rem;
+                right: 1rem;
+            }
+        }
+        .pulse-animation {
+            animation: pulse-ring 1.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.33);
+            }
+            80%, 100% {
+                opacity: 0;
+            }
+        }
+        .tab-btn.active {
+            border-bottom: 2px solid #2563eb;
+            color: #2563eb;
+        }
+        .bolded-insights {
+            font-weight: 700;
+            color: #1e3a8a; /* A darker blue for emphasis */
+        }
+        .icon-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+        }
+        .intel-details {
+            font-size: 1rem;
+        }
+        .strategic-relevance-heading {
+            font-size: 1.125rem;
+        }
+        .info-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid currentColor;
+            border-radius: 9999px;
+            font-weight: bold;
+            font-style: italic;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .info-icon:hover {
+            background-color: currentColor;
+            color: white;
+        }
+    </style>
+</head>
+<body class="text-stone-800 antialiased">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-stone-900">Strategic Playbook: Russian Drone Incursion into Polish Airspace</h1>
+            <p class="text-sm sm:text-base text-stone-600 mt-1">Navigating the Escalation Trajectory of the Ukraine Invasion</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+        <div class="grid grid-cols-1 gap-6">
+
+            <!-- Incident Overview Card -->
+            <div class="card p-4 sm:p-6">
+                <h2 class="text-xl sm:text-2xl font-bold mb-4 text-stone-900">Foundational Insights</h2>
+                <p class="text-stone-700 mb-6 leading-relaxed text-sm sm:text-base">The Russian invasion of Ukraine, which began in <strong class="text-stone-800 font-semibold">February 2022</strong>, continues to define the European security landscape. The recent drone incursion into Poland is not an isolated event, but a direct strategic extension of this conflict—a calculated probe of NATO's vulnerabilities and resolve. While the immediate focus remains squarely on the defense of Ukraine and the integrity of NATO's eastern flank, these aggressive actions create long-term strategic ripples. Therefore, this playbook uses the Poland incursion as a critical case study to analyze a vital secondary question: by extension, what could this pattern of escalation mean for Canadian sovereignty in the long term? The analysis that follows is designed to navigate both the immediate crisis in Europe and its potential future implications for North America.</p>
+                <div class="bg-stone-50 p-4 rounded-lg border border-stone-200">
+                    <h3 class="font-semibold text-lg mb-2 text-stone-800 flex items-center">
+                        <span class="relative flex h-3 w-3 mr-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                        </span>
+                        Key Intelligence
+                    </h3>
+                    <div id="liveFeed" class="space-y-4 text-stone-700">
+                        <!-- Content will be injected here by JavaScript -->
+                    </div>
+                    <div class="flex justify-between mt-4">
+                        <button id="prevIncidentBtn" class="btn-primary px-4 py-2 text-sm sm:text-base">Previous</button>
+                        <button id="nextIncidentBtn" class="btn-primary px-4 py-2 text-sm sm:text-base">Next</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- The Wargame Nexus Card -->
+            <div class="card p-4 sm:p-6">
+                <h2 class="text-xl sm:text-2xl font-bold mb-2 text-stone-900">The Wargame Nexus: Probabilistic Forecasting</h2>
+                <p class="text-stone-700 mb-6 leading-relaxed text-sm sm:text-base">This simulator is the crucible where our strategic theories are tested against the chaos of reality. By adjusting these variables, we can quantify risk, identify critical paths, and foresee the consequences of our own actions.</p>
+                
+                <div class="grid md:grid-cols-3 gap-6 mb-6 items-end">
+                    <div class="space-y-4">
+                        <label for="russianIntent" class="font-semibold text-stone-800 text-sm md:text-base flex items-center">
+                            Russian Intent
+                            <span class="info-icon ml-2 text-sm text-blue-500" data-modal-target="russian-intent-modal">i</span>
+                        </label>
+                        <input id="russianIntent" type="range" min="0" max="100" value="50" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer">
+                        <div class="flex justify-between text-xs text-stone-600">
+                            <span>Accidental</span>
+                            <span>Probing</span>
+                            <span>Deliberate</span>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <label for="natoResolve" class="font-semibold text-stone-800 text-sm md:text-base flex items-center">
+                            NATO Resolve
+                             <span class="info-icon ml-2 text-sm text-blue-500" data-modal-target="nato-resolve-modal">i</span>
+                        </label>
+                        <input id="natoResolve" type="range" min="0" max="100" value="50" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer">
+                        <div class="flex justify-between text-xs text-stone-600">
+                            <span>Restrained</span>
+                            <span>Assertive</span>
+                            <span>Forceful</span>
+                        </div>
+                    </div>
+                    <button id="runSimulationBtn" class="w-full btn-primary h-12 text-sm sm:text-base">Run Simulation</button>
+                </div>
+
+                <div class="chart-container h-[400px] sm:h-[500px]">
+                    <canvas id="wargameChart"></canvas>
+                </div>
+                <div id="simulationAnalysis" class="mt-4 p-4 bg-stone-50 border border-stone-200 rounded-lg text-center">
+                    <h3 class="font-bold text-lg text-stone-800 mb-1">Analysis Awaiting Simulation</h3>
+                    <p class="text-stone-700 text-sm sm:text-base">Adjust parameters and run simulation.</p>
+                </div>
+            </div>
+            
+            <div class="grid lg:grid-cols-3 gap-6">
+                <!-- Intelligence & Information Dominance Card -->
+                <div class="card p-4 sm:p-6 lg:col-span-1" id="intelligence-card">
+                    <h2 class="text-xl sm:text-2xl font-bold mb-4 text-stone-900">Pillar I: Intelligence</h2>
+                    <p class="text-stone-700 mb-6 leading-relaxed text-sm sm:text-base">Understand the enemy's mind and anticipate their next move. Analyze ripple effects and control the narrative.</p>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-lg bg-stone-50 border border-stone-200">
+                            <button class="toggle-trigger font-bold text-lg text-stone-800 w-full text-left">Ripple Effect</button>
+                            <div class="toggle-section mt-2 text-stone-700 text-sm">
+                                <p class="mb-2">A single violation creates powerful ripples. We must explore these effects to understand the broader strategic implications.</p>
+                                <button id="rippleEffectBtn" class="btn-primary mt-2 w-full text-sm">Explore</button>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-lg bg-stone-50 border border-stone-200">
+                            <button class="toggle-trigger font-bold text-lg text-stone-800 w-full text-left">Authoritarian Nexus</button>
+                            <div class="toggle-section mt-2 text-stone-700 text-sm">
+                                <p class="mb-2">A weak response is a green light for their ambitions. Click for a deep-dive analysis.</p>
+                                <div class="grid grid-cols-2 gap-4 text-center mt-4">
+                                    <button data-country="CN" class="icon-btn w-full flex items-center justify-center gap-2 bg-blue-100 border border-blue-200 text-blue-800 font-semibold py-3 rounded-lg hover:bg-blue-200 transition-colors text-sm">
+                                        <span class="text-2xl">🇨🇳</span>
+                                        <span>China</span>
+                                    </button>
+                                    <button data-country="KP" class="icon-btn w-full flex items-center justify-center gap-2 bg-blue-100 border border-blue-200 text-blue-800 font-semibold py-3 rounded-lg hover:bg-blue-200 transition-colors text-sm">
+                                        <span class="text-2xl">🇰🇵</span>
+                                        <span>N. Korea</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Force Projection & Readiness Card -->
+                <div class="card p-4 sm:p-6 lg:col-span-1">
+                    <h2 class="text-xl sm:text-2xl font-bold mb-4 text-stone-900">Pillar II: Force Projection</h2>
+                    <p class="text-stone-700 mb-6 leading-relaxed text-sm sm:text-base">A static defense is a losing strategy. Our doctrine must focus on overwhelming, but measured, force and readiness.</p>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-lg bg-stone-50 border border-stone-200">
+                            <button id="natoAnalysisBtn" class="w-full btn-primary text-center text-sm sm:text-base">Launch NATO Posture Analysis</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategic Leverage via Ukraine Card -->
+                <div class="card p-4 sm:p-6 lg:col-span-1">
+                    <h2 class="text-xl sm:text-2xl font-bold mb-4 text-stone-900">Pillar III: Strategic Leverage</h2>
+                    <p class="text-stone-700 mb-6 leading-relaxed text-sm sm:text-base">Use limited resources for maximum effect by leveraging alliances and exploiting logistical chokepoints.</p>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-lg bg-stone-50 border border-stone-200">
+                             <button id="ukraineSupportBtn" class="w-full btn-primary text-center text-sm sm:text-base">Ukraine Support Analysis</button>
+                        </div>
+                        <div class="p-4 rounded-lg bg-stone-50 border border-stone-200">
+                             <button id="arcticFrontBtn" class="w-full btn-primary text-center text-sm sm:text-base">Canada & Arctic Analysis</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+             <!-- Escalation Timeline Card -->
+            <div class="card p-4 sm:p-6 mt-6">
+                <h2 class="text-xl sm:text-2xl font-bold mb-4 text-stone-900">Potential Escalation Trajectory</h2>
+                <p class="text-stone-700 mb-6 leading-relaxed text-sm sm:text-base">This timeline outlines a series of wargamed scenarios, providing a high-fidelity look into the short, medium, and long-term implications of continued aggression.</p>
+
+                <div class="flex flex-wrap justify-around sm:justify-between items-center mb-6 border-b border-stone-200">
+                    <div class="flex items-center p-2">
+                        <button class="flex-grow sm:flex-grow-0 px-3 sm:px-4 py-2 text-sm font-semibold tab-btn active" data-timeline="short">Short Term</button>
+                        <span class="info-icon ml-2 text-sm text-blue-500" data-modal-target="short-term-info-modal">i</span>
+                    </div>
+                    <div class="flex items-center p-2">
+                        <button class="flex-grow sm:flex-grow-0 px-3 sm:px-4 py-2 text-sm font-semibold text-stone-500 hover:text-blue-600 transition-colors tab-btn" data-timeline="medium">Medium Term</button>
+                        <span class="info-icon ml-2 text-sm text-blue-500" data-modal-target="medium-term-info-modal">i</span>
+                    </div>
+                    <div class="flex items-center p-2">
+                        <button class="flex-grow sm:flex-grow-0 px-3 sm:px-4 py-2 text-sm font-semibold text-stone-500 hover:text-blue-600 transition-colors tab-btn" data-timeline="long">Long Term</button>
+                        <span class="info-icon ml-2 text-sm text-blue-500" data-modal-target="long-term-info-modal">i</span>
+                    </div>
+                </div>
+
+                <div id="short-term-container" class="timeline-container space-y-6">
+                    <div class="grid md:grid-cols-2 gap-4">
+                         <div class="p-4 rounded-lg border border-stone-200 hover:bg-stone-100 transition-colors flex justify-between items-center">
+                            <button class="scenario-btn text-left w-full" data-scenario="short-A">
+                                <h4 class="font-bold text-base text-stone-800">Scenario A: Limited Escalation</h4>
+                                <p class="text-xs text-stone-600 mt-1">Russia probes, NATO responds consistently.</p>
+                            </button>
+                            <span class="info-icon ml-2 text-sm text-blue-500 flex-shrink-0" data-modal-target="scenario-short-A-modal">i</span>
+                         </div>
+                         <div class="p-4 rounded-lg border border-stone-200 hover:bg-stone-100 transition-colors flex justify-between items-center">
+                            <button class="scenario-btn text-left w-full" data-scenario="short-B">
+                                <h4 class="font-bold text-base text-stone-800">Scenario B: De-escalation</h4>
+                                <p class="text-xs text-stone-600 mt-1">NATO condemnation reduces incursions.</p>
+                            </button>
+                            <span class="info-icon ml-2 text-sm text-blue-500 flex-shrink-0" data-modal-target="scenario-short-B-modal">i</span>
+                        </div>
+                    </div>
+                    <div id="short-term-analysis" class="p-4 sm:p-6 bg-stone-50 rounded-lg border border-stone-200 space-y-4">
+                        <!-- Analysis will be dynamically injected here -->
+                    </div>
+                </div>
+
+                <div id="medium-term-container" class="timeline-container space-y-6 hidden">
+                     <div class="grid md:grid-cols-2 gap-4">
+                         <div class="p-4 rounded-lg border border-stone-200 hover:bg-stone-100 transition-colors flex justify-between items-center">
+                            <button class="scenario-btn text-left w-full" data-scenario="medium-A">
+                                <h4 class="font-bold text-base text-stone-800">Scenario A: Hardened Border</h4>
+                                <p class="text-xs text-stone-600 mt-1">NATO's eastern flank is permanently hardened.</p>
+                            </button>
+                            <span class="info-icon ml-2 text-sm text-blue-500 flex-shrink-0" data-modal-target="scenario-medium-A-modal">i</span>
+                         </div>
+                         <div class="p-4 rounded-lg border border-stone-200 hover:bg-stone-100 transition-colors flex justify-between items-center">
+                            <button class="scenario-btn text-left w-full" data-scenario="medium-B">
+                                <h4 class="font-bold text-base text-stone-800">Scenario B: Protracted Conflict</h4>
+                                <p class="text-xs text-stone-600 mt-1">Conflict becomes a stalemate, resolve wanes.</p>
+                            </button>
+                             <span class="info-icon ml-2 text-sm text-blue-500 flex-shrink-0" data-modal-target="scenario-medium-B-modal">i</span>
+                        </div>
+                    </div>
+                    <div id="medium-term-analysis" class="p-4 sm:p-6 bg-stone-50 rounded-lg border border-stone-200 space-y-4">
+                        <!-- Analysis will be dynamically injected here -->
+                    </div>
+                </div>
+
+                <div id="long-term-container" class="timeline-container space-y-6 hidden">
+                     <div class="grid md:grid-cols-2 gap-4">
+                         <div class="p-4 rounded-lg border border-stone-200 hover:bg-stone-100 transition-colors flex justify-between items-center">
+                            <button class="scenario-btn text-left w-full" data-scenario="long-A">
+                                <h4 class="font-bold text-base text-stone-800">Scenario A: New Iron Curtain</h4>
+                                <p class="text-xs text-stone-600 mt-1">Long-term confrontation, Authoritarian Nexus solidifies.</p>
+                            </button>
+                            <span class="info-icon ml-2 text-sm text-blue-500 flex-shrink-0" data-modal-target="scenario-long-A-modal">i</span>
+                         </div>
+                         <div class="p-4 rounded-lg border border-stone-200 hover:bg-stone-100 transition-colors flex justify-between items-center">
+                            <button class="scenario-btn text-left w-full" data-scenario="long-B">
+                                <h4 class="font-bold text-base text-stone-800">Scenario B: Unstable Balance</h4>
+                                <p class="text-xs text-stone-600 mt-1">International order erodes, regional conflicts rise.</p>
+                            </button>
+                            <span class="info-icon ml-2 text-sm text-blue-500 flex-shrink-0" data-modal-target="scenario-long-B-modal">i</span>
+                        </div>
+                    </div>
+                    <div id="long-term-analysis" class="p-4 sm:p-6 bg-stone-50 rounded-lg border border-stone-200 space-y-4">
+                        <!-- Analysis will be dynamically injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-6 mt-8 bg-white border-t border-stone-200">
+        <p class="text-xs sm:text-sm text-stone-500">Dashboard created by Ryan Elcock.</p>
+        <p class="text-xs sm:text-sm text-stone-500 mt-1">&copy; 2025 For simulation and educational purposes only.</p>
+    </footer>
+
+    <!-- All Modals -->
+    <div id="analysis-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-modal-btn">&times;</button>
+            <h3 id="modal-title" class="text-lg sm:text-xl font-bold mb-4 text-stone-900"></h3>
+            <div id="modal-body" class="text-sm sm:text-base text-stone-700 space-y-4"></div>
+        </div>
+    </div>
+    
+    <div id="ripple-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-ripple-btn">&times;</button>
+            <h3 class="text-lg sm:text-xl font-bold mb-4 text-stone-900">The Geopolitical Ripple Effect</h3>
+            <div id="ripple-body" class="text-sm sm:text-base text-stone-700 space-y-4">
+                <p>An incursion into NATO airspace is not just a border violation; it's a strategic message that creates powerful ripples across the global landscape. These actions are designed to test the resolve of the Western alliance and, if successful, can embolden other revisionist states to act on their own territorial ambitions.</p>
+
+                <h4 class="font-bold text-base sm:text-lg text-stone-800 mt-6">Implications for the Authoritarian Nexus</h4>
+                <p>The most significant ripple effect is the intel these incursions provide to the Authoritarian Nexus (Russia, China, North Korea). They are keenly observing NATO's response to draw conclusions for their own military and political strategies. A weak or fragmented response provides a green light for their own aggressive actions.</p>
+                <ul class="list-disc list-inside space-y-2 text-stone-700">
+                    <li><strong>China:</strong> Beijing is watching how NATO and the US react to these probes. A slow or divided response could embolden China to take action against Taiwan, believing the West's attention and military resources are overstretched in Europe.</li>
+                    <li><strong>North Korea:</strong> Pyongyang uses these events to test the commitment of the US to its regional allies. A perceived lack of resolve could be seen as an opportunity for North Korea to push its nuclear and missile programs further and increase its own regional provocations.</li>
+                </ul>
+
+                <h4 class="font-bold text-base sm:text-lg text-stone-800 mt-6">Implications for Canada and the Arctic</h4>
+                <p>Russian aggression in Europe has direct and immediate consequences for Canada's sovereignty in the Arctic. The probes serve as a reminder that Russia's military ambitions extend to the north, where melting ice is opening new strategic waterways and resource-rich territories.</p>
+                <ul class="list-disc list-inside space-y-2 text-stone-700">
+                    <li><strong>Increased Probing:</strong> Russia may increase its own military probes of Canadian airspace and territorial waters in the Arctic to test our surveillance and response capabilities.</li>
+                    <li><strong>Resource Competition:</strong> The potential for conflict over Arctic resources and shipping lanes will increase. Canada's response to these probes will set a precedent for how it will defend its sovereignty in the future.</li>
+                    <li><strong>NORAD Modernization:</strong> The urgency to modernize the North American Aerospace Defense Command (NORAD) is intensified. The old defense systems are no longer sufficient to counter Russia’s use of advanced drones and hypersonic missiles.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="nato-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-nato-modal-btn">&times;</button>
+            <h3 id="nato-modal-title" class="text-lg sm:text-xl font-bold mb-4 text-stone-900">NATO's Posture & Combined Arms Analysis</h3>
+            <div id="nato-modal-body" class="text-sm sm:text-base text-stone-700 space-y-4"></div>
+        </div>
+    </div>
+    
+    <div id="ukraine-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-ukraine-modal-btn">&times;</button>
+            <h3 id="ukraine-modal-title" class="text-lg sm:text-xl font-bold mb-4 text-stone-900"></h3>
+            <div id="ukraine-modal-body" class="text-sm sm:text-base text-stone-700 space-y-4"></div>
+        </div>
+    </div>
+
+    <div id="canada-arctic-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-canada-arctic-modal-btn">&times;</button>
+            <h3 id="canada-arctic-modal-title" class="text-lg sm:text-xl font-bold mb-4 text-stone-900"></h3>
+            <div id="canada-arctic-modal-body" class="text-sm sm:text-base text-stone-700 space-y-4"></div>
+        </div>
+    </div>
+    
+    <!-- Timeline Info Modals -->
+    <div id="short-term-info-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-short-term-info-btn">&times;</button>
+            <h3 class="text-lg sm:text-xl font-bold mb-4 text-stone-900">Short-Term Horizon (1-6 Months)</h3>
+            <div class="text-sm sm:text-base text-stone-700 space-y-4">
+                <p>This timeframe focuses on <strong class="text-stone-800">immediate reactions and crisis management</strong>. Scenarios in this window are dominated by tactical decisions, de-escalation protocols, and setting initial precedents. The primary objectives are to manage the immediate crisis, avoid miscalculation, and establish clear red lines through both diplomatic signaling and military posturing.</p>
+            </div>
+        </div>
+    </div>
+    <div id="medium-term-info-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-medium-term-info-btn">&times;</button>
+            <h3 class="text-lg sm:text-xl font-bold mb-4 text-stone-900">Medium-Term Horizon (6-24 Months)</h3>
+            <div class="text-sm sm:text-base text-stone-700 space-y-4">
+                <p>This timeframe deals with <strong class="text-stone-800">adapting to the "new normal."</strong> Scenarios involve more fundamental shifts in military doctrine, permanent changes to force posture, and the absorption of initial economic and political consequences. Planning shifts from tactical crisis response to the development of a sustainable, long-term strategy for a more contested security environment.</p>
+            </div>
+        </div>
+    </div>
+    <div id="long-term-info-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-long-term-info-btn">&times;</button>
+            <h3 class="text-lg sm:text-xl font-bold mb-4 text-stone-900">Long-Term Horizon (2+ Years)</h3>
+            <div class="text-sm sm:text-base text-stone-700 space-y-4">
+                <p>This timeframe analyzes the <strong class="text-stone-800">enduring geopolitical landscape</strong> that emerges from the crisis. Scenarios focus on grand-strategic outcomes, such as the formation of new alliances, sustained arms races, technological competition, and fundamental realignments of the global order. The focus is on the lasting structure of international power and security.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scenario Explanation Modals -->
+    <div id="scenario-short-A-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-scenario-short-A-btn">&times;</button>
+            <h3 class="text-lg sm:text-xl font-bold mb-4 text-stone-900">Analysis: Limited Escalation Track</h3>
+            <div class="text-sm sm:text-base text-stone-700 space-y-4">
+                <p>This scenario represents a tense but stable equilibrium. NATO's consistent kinetic responses to incursions successfully establish a deterrent without triggering a wider conflict.</p>
+                <h4 class="font-bold text-base sm:text-lg text-stone-800 mt-4">KPI Rationale:</h4>
+                <ul class="list-disc list-inside space-y-2 mt-2">
+                    <li><strong class="text-green-600">High Red Line Enforcement:</strong> The doctrine of engaging any violation is successful, clearly communicating NATO's resolve.</li>
+                    <li><strong class="text-orange-600">High Operational Tempo:</strong> Constant vigilance requires a high level of patrols and readiness, straining resources and personnel over time.</li>
+                    <li><strong class="text-yellow-600">Medium Miscalculation Risk:</strong> With frequent, low-level kinetic events, the probability of an error leading to an unintended escalation (e.g., involving a manned aircraft) remains a significant concern.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div id="scenario-short-B-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-scenario-short-B-btn">&times;</button>
+            <h3 class="text-lg sm:text-xl font-bold mb-4 text-stone-900">Analysis: De-escalation Track</h3>
+            <div class="text-sm sm:text-base text-stone-700 space-y-4">
+                <p>This is the optimal short-term outcome, where a unified political response, backed by credible military force, persuades Russia to cease provocations.</p>
+                <h4 class="font-bold text-base sm:text-lg text-stone-800 mt-4">KPI Rationale:</h4>
+                <ul class="list-disc list-inside space-y-2 mt-2">
+                    <li><strong class="text-green-600">High Diplomatic Success:</strong> The primary goals are achieved through political channels, avoiding military conflict.</li>
+                    <li><strong class="text-blue-600">High Alliance Cohesion:</strong> The crisis forces NATO members to act in concert, reinforcing political unity.</li>
+                    <li><strong class="text-red-600">Low Immediate Threat:</strong> The cessation of incursions directly lowers the risk of a military clash on the border.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div id="scenario-medium-A-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-scenario-medium-A-btn">&times;</button>
+            <h3 class="text-lg sm:text-xl font-bold mb-4 text-stone-900">Analysis: Hardened Border Track</h3>
+            <div class="text-sm sm:text-base text-stone-700 space-y-4">
+                <p>In this future, the eastern flank is permanently militarized. This creates a powerful conventional deterrent but at a significant long-term cost, consuming resources and reducing strategic flexibility.</p>
+                <h4 class="font-bold text-base sm:text-lg text-stone-800 mt-4">KPI Rationale:</h4>
+                <ul class="list-disc list-inside space-y-2 mt-2">
+                    <li><strong class="text-green-600">High Forward Defense:</strong> A permanent, large-scale force posture creates a formidable barrier to conventional invasion.</li>
+                    <li><strong class="text-red-600">High Economic Strain:</strong> Maintaining this readiness requires a generational investment in defense spending, straining national budgets.</li>
+                    <li><strong class="text-orange-600">Low Flexibility:</strong> Committing a significant portion of NATO's most capable forces to a static defense in Europe reduces the ability to respond to crises elsewhere (e.g., Indo-Pacific).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div id="scenario-medium-B-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-scenario-medium-B-btn">&times;</button>
+            <h3 class="text-lg sm:text-xl font-bold mb-4 text-stone-900">Analysis: Protracted Conflict Track</h3>
+            <div class="text-sm sm:text-base text-stone-700 space-y-4">
+                <p>This is a highly dangerous scenario where the conflict grinds on, eroding Western unity due to economic and political fatigue, and creating opportunities for other authoritarian actors.</p>
+                <h4 class="font-bold text-base sm:text-lg text-stone-800 mt-4">KPI Rationale:</h4>
+                <ul class="list-disc list-inside space-y-2 mt-2">
+                    <li><strong class="text-red-600">Low Western Resolve:</strong> A long, costly stalemate without a clear victory leads to political fatigue and public opposition to continued support for the war effort.</li>
+                    <li><strong class="text-orange-600">High Authoritarian Opportunity:</strong> A distracted and divided West is a green light for China and North Korea to pursue their own aggressive agendas.</li>
+                    <li><strong class="text-yellow-600">Low Global Stability:</strong> The decline of Western influence and the rise of revisionist powers creates a power vacuum, leading to widespread instability.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div id="scenario-long-A-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-scenario-long-A-btn">&times;</button>
+            <h3 class="text-lg sm:text-xl font-bold mb-4 text-stone-900">Analysis: The New Iron Curtain</h3>
+            <div class="text-sm sm:text-base text-stone-700 space-y-4">
+                <p>The world settles into a long-term, bipolar confrontation. The lines are clearly drawn between a democratic bloc and an authoritarian one, creating a tense but predictable global order.</p>
+                <h4 class="font-bold text-base sm:text-lg text-stone-800 mt-4">KPI Rationale:</h4>
+                <ul class="list-disc list-inside space-y-2 mt-2">
+                    <li><strong class="text-green-600">High Bloc Solidarity:</strong> A clear and present external threat forces strong unity within both the Western and Authoritarian alliances.</li>
+                    <li><strong class="text-red-600">Low Global Cooperation:</strong> Meaningful cooperation on shared global challenges like climate change or pandemics becomes nearly impossible across ideological lines.</li>
+                    <li><strong class="text-orange-600">High Arms Race:</strong> Both sides divert massive resources into developing next-generation military technology, increasing the risk of a catastrophic conflict.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div id="scenario-long-B-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-scenario-long-B-btn">&times;</button>
+            <h3 class="text-lg sm:text-xl font-bold mb-4 text-stone-900">Analysis: The Unstable Balance</h3>
+            <div class="text-sm sm:text-base text-stone-700 space-y-4">
+                <p>In this outcome, the old world order is gone, but no stable new order has emerged. Major powers compete for influence in a chaotic, multipolar world through hybrid warfare and proxy conflicts.</p>
+                <h4 class="font-bold text-base sm:text-lg text-stone-800 mt-4">KPI Rationale:</h4>
+                 <ul class="list-disc list-inside space-y-2 mt-2">
+                    <li><strong class="text-red-600">Low Predictability:</strong> Without clear rules or stable alliances, the actions of nations are highly unpredictable, and miscalculations are frequent.</li>
+                    <li><strong class="text-orange-600">High Proxy Conflict Frequency:</strong> Major powers constantly clash via proxies in regional conflicts around the globe, from Africa to Southeast Asia.</li>
+                    <li><strong class="text-yellow-600">Medium Confrontation Risk:</strong> The high frequency of proxy conflicts means the risk of a regional war escalating into a direct confrontation between major powers is ever-present.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Wargame Nexus Info Modals -->
+    <div id="russian-intent-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-russian-intent-btn">&times;</button>
+            <h3 class="text-lg sm:text-xl font-bold mb-4 text-stone-900">Defining Russian Intent</h3>
+            <div class="text-sm sm:text-base text-stone-700 space-y-4">
+                <p>This slider models the strategic motivation behind a Russian incursion. The interpretation of this intent is one of the most critical variables in determining an appropriate response.</p>
+                <ul class="list-disc list-inside space-y-2 mt-2">
+                    <li><strong>Accidental:</strong> A technical malfunction, navigational error, or an individual pilot's mistake. No strategic direction from Moscow.</li>
+                    <li><strong>Probing:</strong> A deliberate action to test NATO's reaction times, rules of engagement, and political unity. Designed to gather intelligence and identify weaknesses.</li>
+                    <li><strong>Deliberate:</strong> An intentional violation intended as a show of force, a political signal, or a precursor to a more significant military action.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div id="nato-resolve-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" id="close-nato-resolve-btn">&times;</button>
+            <h3 class="text-lg sm:text-xl font-bold mb-4 text-stone-900">Defining NATO Resolve</h3>
+            <div class="text-sm sm:text-base text-stone-700 space-y-4">
+                <p>This slider models the unity and firmness of the NATO response. A cohesive and decisive response can deter further aggression, while a hesitant or divided one can invite it.</p>
+                <ul class="list-disc list-inside space-y-2 mt-2">
+                    <li><strong>Restrained:</strong> Response is primarily diplomatic (protests, sanctions) with limited military posturing. The goal is de-escalation above all else.</li>
+                    <li><strong>Assertive:</strong> A strong, unified diplomatic condemnation paired with a visible increase in military readiness (e.g., increased patrols, forward deployment of assets).</li>
+                    <li><strong>Forceful:</strong> A kinetic response. The incursion is met with direct military action, such as a forced escort or a shootdown, signaling that a red line has been crossed.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // --- Element Selections ---
+    const russianIntentSlider = document.getElementById('russianIntent');
+    const natoResolveSlider = document.getElementById('natoResolve');
+    const runSimulationBtn = document.getElementById('runSimulationBtn');
+    const simulationAnalysis = document.getElementById('simulationAnalysis');
+    const liveFeed = document.getElementById('liveFeed');
+    const prevIncidentBtn = document.getElementById('prevIncidentBtn');
+    const nextIncidentBtn = document.getElementById('nextIncidentBtn');
+    const toggleTriggers = document.querySelectorAll('.toggle-trigger');
+    const rippleEffectBtn = document.getElementById('rippleEffectBtn');
+    const natoAnalysisBtn = document.getElementById('natoAnalysisBtn');
+    const ukraineSupportBtn = document.getElementById('ukraineSupportBtn');
+    const arcticFrontBtn = document.getElementById('arcticFrontBtn');
+
+    // Modals & Close Buttons
+    const modals = {
+        analysis: { element: document.getElementById('analysis-modal'), closeBtn: document.getElementById('close-modal-btn') },
+        ripple: { element: document.getElementById('ripple-modal'), closeBtn: document.getElementById('close-ripple-btn') },
+        nato: { element: document.getElementById('nato-modal'), closeBtn: document.getElementById('close-nato-modal-btn') },
+        ukraine: { element: document.getElementById('ukraine-modal'), closeBtn: document.getElementById('close-ukraine-modal-btn') },
+        canadaArctic: { element: document.getElementById('canada-arctic-modal'), closeBtn: document.getElementById('close-canada-arctic-modal-btn') },
+        shortTermInfo: { element: document.getElementById('short-term-info-modal'), closeBtn: document.getElementById('close-short-term-info-btn') },
+        mediumTermInfo: { element: document.getElementById('medium-term-info-modal'), closeBtn: document.getElementById('close-medium-term-info-btn') },
+        longTermInfo: { element: document.getElementById('long-term-info-modal'), closeBtn: document.getElementById('close-long-term-info-btn') },
+        scenarioShortA: { element: document.getElementById('scenario-short-A-modal'), closeBtn: document.getElementById('close-scenario-short-A-btn') },
+        scenarioShortB: { element: document.getElementById('scenario-short-B-modal'), closeBtn: document.getElementById('close-scenario-short-B-btn') },
+        scenarioMediumA: { element: document.getElementById('scenario-medium-A-modal'), closeBtn: document.getElementById('close-scenario-medium-A-btn') },
+        scenarioMediumB: { element: document.getElementById('scenario-medium-B-modal'), closeBtn: document.getElementById('close-scenario-medium-B-btn') },
+        scenarioLongA: { element: document.getElementById('scenario-long-A-modal'), closeBtn: document.getElementById('close-scenario-long-A-btn') },
+        scenarioLongB: { element: document.getElementById('scenario-long-B-modal'), closeBtn: document.getElementById('close-scenario-long-B-btn') },
+        russianIntent: { element: document.getElementById('russian-intent-modal'), closeBtn: document.getElementById('close-russian-intent-btn') },
+        natoResolve: { element: document.getElementById('nato-resolve-modal'), closeBtn: document.getElementById('close-nato-resolve-btn') }
+    };
+
+    // --- State Variables ---
+    let wargameChart;
+    let scenarioChart;
+    let currentIncidentIndex = 0;
+    let currentScenarioId = 'short-A';
+
+    // --- Data Objects ---
+    const outcomeLabels = ['De-escalation', 'Limited Response', 'Article 4', 'Accidental Escalation', 'Article 5'];
+    const outcomeColors = ['#22c55e', '#3b82f6', '#eab308', '#f97316', '#ef4444'];
+    const analysisTemplates = { /* ... redacted for brevity ... */ };
+    const nexusAnalysis = { /* ... redacted for brevity ... */ };
+    const natoFullAnalysis = { /* ... redacted for brevity ... */ };
+    const ukraineAnalysis = { /* ... redacted for brevity ... */ };
+    const canadaArcticAnalysis = { /* ... redacted for brevity ... */ };
+    const incidentData = [ /* ... redacted for brevity ... */ ];
+    const scenarioData = { /* ... redacted for brevity ... */ };
+    
+    // --- Redacted Data (for brevity in this view) ---
+    analysisTemplates['De-escalation'] = { title: "Most Likely: De-escalation", text: "Russia's action is treated as a non-deliberate probe, and NATO's restrained response successfully avoids escalation. Diplomacy and intensified air policing are the primary results." };
+    analysisTemplates['Limited Response'] = { title: "Most Likely: Limited Response", text: "NATO demonstrates resolve through increased military presence and targeted sanctions, signaling that such incursions are unacceptable. The situation stabilizes at a higher level of tension." };
+    analysisTemplates['Article 4'] = { title: "Most Likely: Article 4 Consultation", text: "The event is deemed serious enough for Poland to invoke Article 4, leading to formal consultations among all NATO members. This presents a united political front but stops short of military action." };
+    analysisTemplates['Accidental Escalation'] = { title: "Most Likely: Accidental Escalation", text: "A combination of provocative Russian action and a forceful NATO posture leads to a miscalculation, resulting in a limited kinetic event (e.g., a shootdown). The risk of wider conflict becomes critical." };
+    analysisTemplates['Article 5'] = { title: "Most Likely: Article 5 Invoked", text: "The incursion is interpreted as a direct attack on a NATO member, leading to the invocation of Article 5. This represents the most severe scenario, resulting in direct conflict between NATO and Russia." };
+    nexusAnalysis['CN'] = { title: 'China’s Strategic Calculus: The Taiwan Factor', body: `<p>China is keenly observing the international response to Russia’s aggressions as a direct parallel to its own strategic ambitions regarding Taiwan. Key takeaways for Beijing include:</p><ul class="list-disc list-inside space-y-2 mt-4"><li><strong>Sanctions Efficacy:</strong> Evaluating whether Western sanctions are effective enough to deter an invasion.</li><li><strong>Alliance Cohesion:</strong> Assessing how quickly and decisively NATO and its allies unify.</li><li><strong>Technological Warfare:</strong> Monitoring the use of modern technology and the effectiveness of cyber warfare.</li><li><strong>Military Force Projection:</strong> Observing how quickly NATO can mobilize and deploy a credible defense force.</li></ul><p class="mt-4">Overall, China views the situation as a dry run, collecting valuable intelligence on Western resolve and military capabilities.</p>` };
+    nexusAnalysis['KP'] = { title: 'North Korea’s Playbook: Provocation and Leverage', body: `<p>North Korea uses Russia’s actions to test the commitment of the United States and its regional allies. Pyongyang’s strategic assessment focuses on two key areas:</p><ul class="list-disc list-inside space-y-2 mt-4"><li><strong>US Security Guarantees:</strong> Assessing how Washington would react to a provocation against South Korea or Japan.</li><li><strong>Strategic Partnerships:</strong> Strengthening the Moscow-Pyongyang axis for military and economic aid.</li><li><strong>Testing the Red Line:</strong> Calibrating its own provocations to maximize leverage without triggering a full-scale conflict.</li></ul><p class="mt-4">Pyongyang sees this as a chance to exploit global instability and push its own nuclear programs forward with less scrutiny.</p>` };
+    natoFullAnalysis['high-high'] = { title: 'Active Deterrence & Forceful Engagement', body: `<p>In a scenario of high Russian intent and strong NATO resolve, a <strong>forceful and integrated response</strong> is required to deter further aggression. The primary objective is to demonstrate that any deliberate incursion will be met with immediate and overwhelming force.</p><h4 class="font-bold text-lg text-stone-800 mt-4">Key Actions:</h4><ul class="list-disc list-inside space-y-2 mt-2"><li><strong>Military:</strong> Pre-deploy fighter jets with a "shootdown on sight" protocol; engage in preemptive cyber warfare.</li><li><strong>Political:</strong> Immediately invoke Article 4 and issue a joint, forceful public condemnation.</li></ul>` };
+    natoFullAnalysis['high-low'] = { title: 'Measured Response & Political Reinforcement', body: `<p>When Russian intent is high but NATO's resolve is perceived as low, the risk of <strong>miscalculation and accidental escalation</strong> is paramount. Russia may interpret restraint as weakness.</p><h4 class="font-bold text-lg text-stone-800 mt-4">Key Actions:</h4><ul class="list-disc list-inside space-y-2 mt-2"><li><strong>Military:</strong> Quietly move assets to a higher state of readiness; prioritize covert surveillance.</li><li><strong>Political:</strong> Maintain a firm diplomatic stance privately; be proactive in controlling the public narrative.</li></ul>` };
+    natoFullAnalysis['low-high'] = { title: 'Controlled Presence & Strategic Signaling', body: `<p>With low Russian intent but high NATO resolve, the strategy is to <strong>maintain a strong deterrent without overreacting</strong>. The goal is to avoid unnecessary escalation.</p><h4 class="font-bold text-lg text-stone-800 mt-4">Key Actions:</h4><ul class="list-disc list-inside space-y-2 mt-2"><li><strong>Military:</strong> Use high-end surveillance assets; conduct pre-planned, non-provocative air patrols.</li><li><strong>Political:</strong> Emphasize defensive readiness and a commitment to peace in public messaging.</li></ul>` };
+    natoFullAnalysis['low-low'] = { title: 'Rapid Mobilization & Cohesion Reinforcement', body: `<p>A combination of low Russian intent and low NATO resolve creates a dangerous vacuum. The strategy is to <strong>immediately address the readiness gap</strong>.</p><h4 class="font-bold text-lg text-stone-800 mt-4">Key Actions:</h4><ul class="list-disc list-inside space-y-2 mt-2"><li><strong>Military:</strong> Mobilize a symbolic but highly capable rapid response force to the eastern flank.</li><li><strong>Political:</strong> Convene an emergency meeting of NATO leaders to reaffirm commitment to collective defense.</li></ul>` };
+    ukraineAnalysis.title = 'Support for Ukraine: A Strategic Force Multiplier';
+    ukraineAnalysis.body = `<p>Arming Ukraine is not an act of charity; it is the most effective and efficient strategy for degrading Russia's conventional military capabilities and, by extension, enhancing the security of all NATO members, including Canada.</p><h4 class="font-bold text-lg text-stone-800 mt-4">Key Strategic Levers:</h4><ul class="list-disc list-inside space-y-3 mt-2"><li><strong>Air Superiority:</strong> Providing advanced jets and air defense systems degrades Russia's ability to threaten NATO's eastern flank.</li><li><strong>Deep Strike Capability:</strong> Supplying long-range missiles allows Ukraine to systematically dismantle Russia's logistical backbone.</li><li><strong>Targeting Economic Centers of Gravity:</strong> Empowering Ukraine with the long-range capabilities to strike Russian oil refineries, energy terminals, and naval assets in the Black Sea directly attacks the revenue funding the war effort.</li><li><strong>Technological Dominance:</strong> Transferring advanced drones and EW systems gives Ukraine a qualitative edge, forcing Russia to expend significant resources.</li></ul><p class="mt-4 font-semibold text-stone-800">Conclusion: By turning Ukraine into a strategic quagmire for Russia—militarily and economically—we directly limit their capacity to project force elsewhere.</p>`;
+    canadaArcticAnalysis.title = 'Canada & The Arctic Front: Defending the New Northern Flank';
+    canadaArcticAnalysis.body = `<p>Russia's aggression in Europe is inextricably linked to its ambitions in the Arctic. As climate change opens new strategic waterways, the Arctic has transformed from a desolate buffer into a contested theater of operations, requiring a sophisticated, multi-faceted response.</p><h4 class="font-bold text-lg text-stone-800 mt-4">A Multi-Faceted Strategic Response:</h4><ul class="list-disc list-inside space-y-3 mt-2"><li><strong>Sovereignty Through Presence:</strong> Canadian sovereignty over the Northwest Passage must be demonstrated, not just declared. This requires a sustained and significant increase in naval and air patrols to monitor and control the waterway.</li><li><strong>Accelerated NORAD Modernization:</strong> The current early-warning infrastructure is insufficient to counter modern threats like hypersonic missiles and stealth drones. Modernization is an urgent operational necessity for continental defense.</li><li><strong>The 'Ally' Dilemma & US Unpredictability:</strong> Managing the relationship with the United States under the Trump administration is a central challenge. While the U.S. remains a key ally, its 'America First' foreign policy has created a transactional and unpredictable dynamic. This reality forces Canada to navigate heightened disputes over the Northwest Passage and persistent uncertainty regarding the steadfastness of U.S. commitments to collective defense.</li><li><strong>Forging a Nordic Alliance:</strong> Building a coalition with fellow Arctic NATO members—notably Norway, Denmark, Finland, and Sweden—is essential. This 'Northern Shield' would create a unified front for intelligence sharing, joint patrols, and coordinated diplomatic positions.</li></ul><p class="mt-4 font-semibold text-stone-800">Conclusion: Securing Canada's Arctic requires a three-pronged strategy: actively deterring Russian aggression, managing a complex relationship with the United States, and proactively building a strong alliance with Nordic partners.</p>`;
+    incidentData[0] = { date: 'Sep 9-10, 2025', type: 'Polish Drone Incursion', details: 'A large-scale swarm of Russian reconnaissance drones entered Polish airspace. NATO jets were scrambled, and several drones were shot down by a Polish F-16.', relevance: 'The shootdown represents a critical escalation. It confirms that NATO has adopted a <strong class="bolded-insights">clear kinetic response doctrine</strong> for direct airspace violations.' };
+    incidentData[1] = { date: 'Sep 19, 2025', type: 'Estonian Airspace Violation', details: 'Three Russian fighter jets entered Estonian airspace. Italian F-35s, part of the NATO Baltic Air Policing Mission, intercepted the planes.', relevance: 'This incident demonstrates a widening of Russia’s aggressive probing tactics. It serves as a test of NATO’s <strong class="bolded-insights">unified and assertive resolve</strong> and highlights northern flank vulnerabilities.' };
+    incidentData[2] = { date: 'Sep 21, 2025', type: 'The NATO Response & Posture', details: 'In the wake of the incursions, NATO invoked Article 4. This was paired with a military buildup along the eastern flank, including a US Patriot missile battery deployment to Poland.', relevance: `This unified response is a masterclass in <strong class="bolded-insights">strategic signaling and calibrated deterrence</strong>. It achieves several critical objectives simultaneously:<ul class="list-disc list-inside space-y-2 mt-2"><li><strong>Political Unification (Article 4):</strong> Forces a public, unified condemnation, eliminating ambiguity.</li><li><strong>Military Hardening (Forward Deployment):</strong> Fundamentally changes the defensive posture, increasing the real-world cost of future aggression.</li><li><strong>Escalation Dominance:</strong> Signals that while NATO does not seek conflict, it is prepared for it.</li></ul>` };
+    incidentData[3] = { 
+        date: 'Sep 23, 2025', 
+        type: 'US Policy Shift: Trump UNGA Address', 
+        details: 'In a major address to the UN General Assembly, U.S. President Donald Trump sharply criticized Western European NATO allies for being "totally dependent" on Russian energy. He admonished countries for "paying billions to Russia" for oil and gas while simultaneously expecting the United States to guarantee their security from that same country. The speech reiterated his "America First" doctrine, linking future U.S. security guarantees to allies meeting the 2% GDP defense spending target.', 
+        relevance: `This speech creates significant <strong class="bolded-insights">strategic ambiguity</strong>. By publicly questioning the commitment of key allies and linking security to economic policy, it introduces deep fissures within NATO's political unity. Moscow will likely interpret this as a weakening of the Alliance's collective resolve, potentially creating a window of opportunity for more aggressive probing actions against what it perceives as "second-tier" NATO members.` 
+    };
+    scenarioData['short-A'] = { title: 'Scenario A: Limited Escalation Track', content: `<p>Russia continues <strong>low-level probes</strong> of NATO airspace and cyber infrastructure. NATO responds with a consistent but non-escalatory show of force.</p>`, chartData: { labels: ['Red Line Enforcement', 'Operational Tempo', 'Miscalculation Risk'], values: [85, 75, 60], label: 'Metric Score (%)', backgroundColor: ['#22c55e', '#f97316', '#eab308'] }, strategies: `<ul class="list-disc list-inside text-sm"><li><strong>Military:</strong> Maintain high-alert air defense.</li><li><strong>Political:</strong> Issue joint statements of condemnation.</li><li><strong>Economic:</strong> Prepare targeted sanctions.</li></ul>` };
+    scenarioData['short-B'] = { title: 'Scenario B: De-escalation Track', content: `<p>Following a unified NATO condemnation, Russia reduces its incursions. Back-channel diplomacy opens to de-escalate.</p>`, chartData: { labels: ['Diplomatic Success', 'Alliance Cohesion', 'Immediate Threat'], values: [95, 85, 20], label: 'Metric Score (%)', backgroundColor: ['#22c55e', '#3b82f6', '#ef4444'] }, strategies: `<ul class="list-disc list-inside text-sm"><li><strong>Military:</strong> Maintain a flexible, ready-to-deploy force.</li><li><strong>Political:</strong> Establish secure, private communication channels.</li><li><strong>Economic:</strong> Use threat of sanctions as leverage.</li></ul>` };
+    scenarioData['medium-A'] = { title: 'Scenario A: The Hardened Border Track', content: `<p>The eastern flank of NATO is fundamentally transformed to a permanent, hardened defense posture. Military doctrine is updated for a clear, kinetic response.</p>`, chartData: { labels: ['Forward Defense', 'Economic Strain', 'Flexibility'], values: [95, 85, 25], label: 'Metric Score (%)', backgroundColor: ['#22c55e', '#ef4444', '#f97316'] }, strategies: `<ul class="list-disc list-inside text-sm"><li><strong>Military:</strong> Establish permanent combined arms divisions.</li><li><strong>Political:</strong> Formalize a new doctrine of "preemptive defense."</li><li><strong>Economic:</strong> Implement long-term defense spending plans.</li></ul>` };
+    scenarioData['medium-B'] = { title: 'Scenario B: The Protracted Conflict Track', content: `<p>The conflict becomes a stalemate. Russia employs irregular forces and proxies. Western resolve wanes due to economic and refugee crises.</p>`, chartData: { labels: ['Western Resolve', 'Authoritarian Opportunity', 'Global Stability'], values: [30, 90, 25], label: 'Metric Score (%)', backgroundColor: ['#ef4444', '#f97316', '#eab308'] }, strategies: `<ul class="list-disc list-inside text-sm"><li><strong>Military:</strong> Focus on agile special operations forces.</li><li><strong>Political:</strong> Launch renewed diplomatic effort to unify NATO.</li><li><strong>Economic:</strong> Diversify energy and trade partners.</li></ul>` };
+    scenarioData['long-A'] = { title: 'Scenario A: The New Iron Curtain', content: `<p>Geopolitical tensions settle into a new, long-term state of confrontation. Russia is isolated, and the Authoritarian Nexus solidifies. Global cooperation is limited.</p>`, chartData: { labels: ['Bloc Solidarity', 'Global Cooperation', 'Arms Race'], values: [95, 10, 90], label: 'Metric Score (%)', backgroundColor: ['#22c55e', '#ef4444', '#f97316'] }, strategies: `<ul class="list-disc list-inside text-sm"><li><strong>Military:</strong> Fund next-gen military technologies.</li><li><strong>Political:</strong> Formalize the "New Iron Curtain" doctrine.</li><li><strong>Economic:</strong> Create new, resilient supply chains.</li></ul>` };
+    scenarioData['long-B'] = { title: 'Scenario B: The Unstable Balance', content: `<p>The world exists in a state of unstable balance, with common regional conflicts. The rules-based international order erodes. Major powers compete via proxy wars.</p>`, chartData: { labels: ['Predictability', 'Proxy Conflict Freq.', 'Confrontation Risk'], values: [20, 85, 65], label: 'Metric Score (%)', backgroundColor: ['#ef4444', '#f97316', '#eab308'] }, strategies: `<ul class="list-disc list-inside text-sm"><li><strong>Military:</strong> Develop rapid-reaction forces.</li><li><strong>Political:</strong> Engage in multilateral diplomacy.</li><li><strong>Economic:</strong> Invest in a diversified, globalized model.</li></ul>` };
+
+    // --- Core Functions ---
+    function updateLiveFeed() {
+        const sortedIncidents = [...incidentData].sort((a, b) => {
+            const dayA = parseInt(a.date.match(/\d+/)[0]); // Extracts the first number for the day
+            const dayB = parseInt(b.date.match(/\d+/)[0]); // Extracts the first number for the day
+            return dayA - dayB;
+        });
+        const data = sortedIncidents[currentIncidentIndex];
+        liveFeed.innerHTML = `
+            <div>
+                <h4 class="font-bold text-base text-stone-800">${data.type} - ${data.date}</h4>
+                <p class="text-sm sm:text-base text-stone-700 mt-1">${data.details}</p>
+                <h4 class="text-base sm:text-lg font-semibold text-blue-600 mt-2">Strategic Relevance:</h4>
+                <div class="text-sm sm:text-base text-stone-700 mt-1 leading-relaxed">${data.relevance}</div>
+            </div>
+        `;
+        updateButtonStates();
+    }
+
+    function updateButtonStates() {
+        prevIncidentBtn.disabled = currentIncidentIndex === 0;
+        nextIncidentBtn.disabled = currentIncidentIndex === incidentData.length - 1;
+    }
+    
+    function initializeChart() {
+        const ctx = document.getElementById('wargameChart').getContext('2d');
+        const isMobile = window.innerWidth < 640;
+        wargameChart = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: outcomeLabels, datasets: [{ label: 'Probability (%)', data: [40, 30, 15, 10, 5], backgroundColor: outcomeColors, borderWidth: 1, borderRadius: 4 }] },
+            options: {
+                responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: (c) => `Probability: ${c.raw.toFixed(2)}%` } },
+                    datalabels: { anchor: 'end', align: 'end', formatter: (v) => `${v.toFixed(1)}%`, font: { weight: 'bold', color: '#1c1917', size: isMobile ? 10 : 12 } }
+                },
+                scales: {
+                    x: { beginAtZero: true, max: 100, grid: { color: '#e7e5e4' }, title: { display: true, text: 'Probability (%)', color: '#1c1917' }, ticks: { color: '#1c1917' } },
+                    y: { grid: { display: false }, ticks: { autoSkip: false, color: '#1c1917', font: { size: isMobile ? 10 : 12 } } }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+        updateAnalysis([40, 30, 15, 10, 5]);
+    }
+
+    function runSimulation() {
+        runSimulationBtn.disabled = true;
+        runSimulationBtn.textContent = 'Simulating...';
+
+        const intent = russianIntentSlider.value / 100;
+        const resolve = natoResolveSlider.value / 100;
+
+        const baseWeights = [4, 3, 1.5, 1, 0.5];
+        const intentFactor = 1 + intent;
+        const resolveFactor = 1 + resolve;
+        const weights = [ baseWeights[0] / (intentFactor * resolveFactor), baseWeights[1] * (resolveFactor * 0.8) / intentFactor, baseWeights[2] * resolveFactor, baseWeights[3] * intentFactor * resolveFactor, baseWeights[4] * intentFactor * intentFactor * resolveFactor ];
+        let totalWeight = weights.reduce((sum, w) => sum + w, 0);
+        const probabilities = weights.map(w => (w / totalWeight) * 100);
+        
+        setTimeout(() => {
+            wargameChart.data.datasets[0].data = probabilities;
+            wargameChart.update();
+            updateAnalysis(probabilities);
+            runSimulationBtn.disabled = false;
+            runSimulationBtn.textContent = 'Run Simulation';
+        }, 1000);
+    }
+
+    function updateAnalysis(probabilities) {
+        const maxProb = Math.max(...probabilities);
+        const mostLikelyIndex = probabilities.indexOf(maxProb);
+        const mostLikelyOutcome = outcomeLabels[mostLikelyIndex];
+        const analysisData = analysisTemplates[mostLikelyOutcome];
+        simulationAnalysis.innerHTML = `<h3 class="font-bold text-lg text-stone-800 mb-1">${analysisData.title}</h3><p class="text-stone-700 text-sm sm:text-base">${analysisData.text}</p>`;
+    }
+    
+    function showTimeline(timelineId) {
+        document.querySelectorAll('.timeline-container').forEach(container => container.classList.add('hidden'));
+        document.getElementById(timelineId).classList.remove('hidden');
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active', 'text-blue-600', 'border-blue-600');
+            btn.classList.add('text-stone-500');
+            if (btn.dataset.timeline + '-term-container' === timelineId) {
+                btn.classList.add('active', 'text-blue-600', 'border-blue-600');
+                btn.classList.remove('text-stone-500');
+            }
+        });
+        const defaultScenario = timelineId.includes('short') ? 'short-A' : timelineId.includes('medium') ? 'medium-A' : 'long-A';
+        showScenario(defaultScenario);
+    }
+
+    function showScenario(scenarioId) {
+        currentScenarioId = scenarioId;
+        const analysisContainerId = scenarioId.includes('short') ? 'short-term-analysis' : scenarioId.includes('medium') ? 'medium-term-analysis' : 'long-term-analysis';
+        const analysisContainer = document.getElementById(analysisContainerId);
+        const scenario = scenarioData[scenarioId];
+        
+        const parentContainer = analysisContainer.closest('.timeline-container');
+        parentContainer.querySelectorAll('.scenario-btn').forEach(btn => {
+             btn.parentElement.classList.remove('bg-stone-100', 'border-blue-500');
+             btn.parentElement.classList.add('border-stone-200');
+        });
+        parentContainer.querySelector(`[data-scenario="${scenarioId}"]`).parentElement.classList.add('bg-stone-100', 'border-blue-500');
+        parentContainer.querySelector(`[data-scenario="${scenarioId}"]`).parentElement.classList.remove('border-stone-200');
+
+        let legendHtml = '<div class="mt-4 pt-3 border-t border-stone-200"><h4 class="font-semibold text-sm text-stone-800 mb-2">KPI Metric Legend:</h4><div class="flex flex-wrap gap-x-4 gap-y-2 text-xs">';
+        scenario.chartData.labels.forEach((label, index) => {
+            const color = scenario.chartData.backgroundColor[index];
+            legendHtml += `<div class="flex items-center"><span class="h-3 w-3 rounded-full mr-2" style="background-color: ${color};"></span>${label}</div>`;
+        });
+        legendHtml += '</div></div>';
+
+        analysisContainer.innerHTML = `
+            <h4 class="font-bold text-lg text-stone-800">${scenario.title}</h4>
+            <div class="space-y-4 text-sm text-stone-700">${scenario.content}</div>
+            <div class="mt-8 border-t border-stone-200 pt-4">
+                <h5 class="font-bold text-base text-stone-800 mb-2">Key Metrics</h5>
+                <div class="h-64 sm:h-80 w-full">
+                    <canvas id="scenarioChart-${scenarioId}"></canvas>
+                </div>
+                ${legendHtml}
+            </div>
+            <div class="mt-4">
+                 <h5 class="font-bold text-base text-stone-800 mb-2">Actionable Strategies</h5>
+                 <div class="p-4 bg-white rounded-lg border border-stone-200">${scenario.strategies}</div>
+            </div>
+        `;
+        renderScenarioChart(scenario.chartData, `scenarioChart-${scenarioId}`);
+    }
+
+    function renderScenarioChart(data, canvasId) {
+        const ctx = document.getElementById(canvasId).getContext('2d');
+        if (scenarioChart) scenarioChart.destroy();
+        const isMobile = window.innerWidth < 768;
+
+        scenarioChart = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: data.labels, datasets: [{ label: data.label, data: data.values, backgroundColor: data.backgroundColor, borderWidth: 1, borderRadius: 4 }] },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { title: () => '', label: (c) => `${c.label || ''}: ${c.parsed.y.toFixed(1)}%` } },
+                    datalabels: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, max: 100, grid: { color: '#e7e5e4' }, title: { display: true, text: 'Score (%)' }, ticks: { font: { size: isMobile ? 10 : 12 } } },
+                    x: { grid: { display: false }, ticks: { display: false } }
+                }
+            }
+        });
+    }
+    
+    function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => { clearTimeout(timeout); func(...args); };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+
+    function showNatoAnalysisModal() {
+        const intent = russianIntentSlider.value;
+        const resolve = natoResolveSlider.value;
+        let key = (intent >= 50 ? 'high-' : 'low-') + (resolve >= 50 ? 'high' : 'low');
+        const analysis = natoFullAnalysis[key];
+        modals.nato.element.querySelector('#nato-modal-title').innerText = analysis.title;
+        modals.nato.element.querySelector('#nato-modal-body').innerHTML = analysis.body;
+        modals.nato.element.style.display = 'flex';
+    }
+
+    // --- Event Listeners ---
+    runSimulationBtn.addEventListener('click', runSimulation);
+    nextIncidentBtn.addEventListener('click', () => { if (currentIncidentIndex < incidentData.length - 1) { currentIncidentIndex++; updateLiveFeed(); } });
+    prevIncidentBtn.addEventListener('click', () => { if (currentIncidentIndex > 0) { currentIncidentIndex--; updateLiveFeed(); } });
+    natoAnalysisBtn.addEventListener('click', showNatoAnalysisModal);
+    
+    ukraineSupportBtn.addEventListener('click', () => {
+        modals.ukraine.element.querySelector('#ukraine-modal-title').innerText = ukraineAnalysis.title;
+        modals.ukraine.element.querySelector('#ukraine-modal-body').innerHTML = ukraineAnalysis.body;
+        modals.ukraine.element.style.display = 'flex';
+    });
+    
+    arcticFrontBtn.addEventListener('click', () => {
+        modals.canadaArctic.element.querySelector('#canada-arctic-modal-title').innerText = canadaArcticAnalysis.title;
+        modals.canadaArctic.element.querySelector('#canada-arctic-modal-body').innerHTML = canadaArcticAnalysis.body;
+        modals.canadaArctic.element.style.display = 'flex';
+    });
+
+    Object.values(modals).forEach(item => {
+        if (item.element && item.closeBtn) {
+            item.closeBtn.addEventListener('click', () => { item.element.style.display = 'none'; });
+            item.element.addEventListener('click', (e) => { if (e.target === item.element) item.element.style.display = 'none'; });
+        }
+    });
+
+    toggleTriggers.forEach(trigger => {
+        trigger.addEventListener('click', () => {
+            const section = trigger.nextElementSibling;
+            const isActive = section.style.display === 'block';
+            section.style.display = isActive ? 'none' : 'block';
+            trigger.classList.toggle('active', !isActive);
+        });
+    });
+
+    document.getElementById('intelligence-card').addEventListener('click', (e) => {
+        const target = e.target.closest('.icon-btn');
+        if (target) {
+            const country = target.dataset.country;
+            const data = nexusAnalysis[country];
+            modals.analysis.element.querySelector('#modal-title').textContent = data.title;
+            modals.analysis.element.querySelector('#modal-body').innerHTML = data.body;
+            modals.analysis.element.style.display = 'flex';
+        }
+    });
+
+    rippleEffectBtn.addEventListener('click', () => { modals.ripple.element.style.display = 'flex'; });
+    
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => { showTimeline(e.currentTarget.dataset.timeline + '-term-container'); });
+    });
+
+    document.querySelectorAll('.info-icon').forEach(icon => {
+        icon.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const modalId = e.currentTarget.dataset.modalTarget;
+            const modal = document.getElementById(modalId);
+            if(modal) modal.style.display = 'flex';
+        });
+    });
+
+    document.querySelectorAll('.timeline-container').forEach(container => {
+        container.addEventListener('click', (e) => {
+            const scenarioBtn = e.target.closest('.scenario-btn');
+            if (scenarioBtn) {
+                showScenario(scenarioBtn.dataset.scenario);
+            }
+        });
+    });
+
+
+    window.addEventListener('resize', debounce(() => {
+        if (wargameChart) wargameChart.destroy();
+        initializeChart();
+        const currentAnalysisContainer = document.getElementById(currentScenarioId.includes('short') ? 'short-term-analysis' : currentScenarioId.includes('medium') ? 'medium-term-analysis' : 'long-term-analysis');
+        if (currentAnalysisContainer && currentAnalysisContainer.offsetParent !== null) showScenario(currentScenarioId);
+    }, 250));
+
+    // --- Initializations ---
+    initializeChart();
+    updateLiveFeed();
+    showTimeline('short-term-container');
+});
+</script>
+</body>
+</html>
